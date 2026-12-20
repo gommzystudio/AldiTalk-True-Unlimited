@@ -12,26 +12,8 @@ on:
         default: true
 
 jobs:
-  set-state:
-    name: Set automation state
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - name: Persist on/off state
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ENABLED: ${{ inputs.enabled }}
-        run: |
-          gh variable set ALDITALK_AUTOMATION_ENABLED \
-            --repo "${{ github.repository }}" \
-            --body "${ENABLED}"
-
   run:
     name: Run AldiTalk automation
-    needs: set-state
     if: |
       always() &&
       (
