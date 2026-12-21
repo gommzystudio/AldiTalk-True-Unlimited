@@ -32,13 +32,9 @@ const createBrowser = async (): Promise<Browser> => {
   return await puppeteer.launch({
     headless: true,
     args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
       '--disable-dev-shm-usage',
       '--disable-accelerated-2d-canvas',
       '--no-first-run',
-      '--no-zygote',
-      '--single-process',
       '--disable-gpu'
     ]
   });
@@ -164,7 +160,16 @@ const startMainLoop = async (): Promise<void> => {
   }
 };
 
-// Start the application
-startMainLoop().catch(error => {
-  console.error('Fatal error in main loop:', error);
+const start = async (): Promise<void> => {
+  if (process.env.RUN_ONCE === 'true') {
+    await executeAutomation();
+    return;
+  }
+
+  await startMainLoop();
+};
+
+start().catch(error => {
+  console.error('Fatal error in automation:', error);
+  process.exitCode = 1;
 });
